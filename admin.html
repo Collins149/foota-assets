@@ -1,153 +1,451 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Foota Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Football LiveScoreStream | Admin</title>
+
 <style>
   :root { color-scheme: dark; }
   [hidden] { display: none !important; }
-  body { font-family: Arial, sans-serif; margin: 0; background: #101010; color: #eee; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #1b1b1b; position: sticky; top: 0; }
-  main { max-width: 900px; margin: 0 auto; padding: 16px; }
-  input, select, button { font-size: 16px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #1e1e1e; color: #eee; }
-  button { cursor: pointer; background: #2e7d32; border: 0; color: #fff; }
+
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #101010;
+    color: #eee;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #1b1b1b;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  input, select, button {
+    font-size: 16px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #1e1e1e;
+    color: #eee;
+  }
+
+  button {
+    cursor: pointer;
+    background: #2e7d32;
+    border: 0;
+    color: #fff;
+  }
+
   button.secondary { background: #333; }
   button.danger { background: #b3261e; }
+
+  button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+  }
+
   .tabs button { margin-right: 6px; }
   .tabs button.active { background: #1565c0; }
-  label { display: block; margin: 10px 0 4px; font-size: 14px; color: #bbb; }
-  .field input, .field select { width: 100%; box-sizing: border-box; }
-  .row { display: flex; gap: 12px; align-items: center; padding: 12px; margin: 8px 0; background: #1b1b1b; border-radius: 10px; }
+
+  label {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: 14px;
+    color: #bbb;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    margin: 8px 0;
+    background: #1b1b1b;
+    border-radius: 10px;
+  }
+
   .grow { flex: 1; min-width: 0; }
   .muted { color: #9a9a9a; font-size: 13px; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+
+  .bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+
   .bar input { flex: 1; min-width: 160px; }
   .error { color: #ff8a80; margin: 8px 0; }
   .ok { color: #81c784; margin: 8px 0; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .switch { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 16px; color: #eee; cursor: pointer; }
-  .switch input { width: 22px; height: 22px; padding: 0; flex: none; }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 16px;
+    color: #eee;
+    cursor: pointer;
+  }
+
+  .switch input {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    flex: none;
+  }
+
   .switch.master { font-weight: bold; }
   h4 { margin: 18px 0 4px; }
-  .hint { color: #9a9a9a; font-size: 13px; margin: 2px 0 8px; }
-  dialog { width: min(520px, 92vw); border: 1px solid #444; border-radius: 12px; background: #151515; color: #eee; padding: 16px; }
+
+  .hint {
+    color: #9a9a9a;
+    font-size: 13px;
+    margin: 2px 0 8px;
+  }
+
+  dialog {
+    width: min(520px, 92vw);
+    border: 1px solid #444;
+    border-radius: 12px;
+    background: #151515;
+    color: #eee;
+    padding: 16px;
+    box-sizing: border-box;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
   dialog::backdrop { background: rgba(0, 0, 0, .6); }
+
+  #login {
+    max-width: 380px;
+    margin: 12vh auto;
+    padding: 20px;
+    background: #1b1b1b;
+    border: 1px solid #333;
+    border-radius: 12px;
+  }
+
+  #login h2 { margin-top: 0; }
+  #login button { width: 100%; }
+
+  @media (max-width: 600px) {
+    header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    header > span { width: 100%; }
+    .two { grid-template-columns: 1fr; }
+    .row { align-items: flex-start; }
+  }
 </style>
 </head>
+
 <body>
 
-<div id="login" style="max-width:380px;margin:12vh auto;padding:16px;">
-  <h2>Foota Admin</h2>
+<!-- LOGIN -->
+<div id="login">
+  <h2>Football LiveScoreStream Admin</h2>
+  <p class="muted">Authorized administrators only.</p>
+
   <form id="loginForm">
     <label for="email">Email</label>
-    <div class="field"><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field">
+      <input
+        id="email"
+        type="email"
+        autocomplete="username"
+        required
+      >
+    </div>
+
     <label for="password">Password</label>
-    <div class="field"><input id="password" type="password" autocomplete="current-password" required></div>
-    <p id="loginError" class="error"></p>
-    <button type="submit">Log in</button>
+    <div class="field">
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+    </div>
+
+    <p id="loginError" class="error" role="alert"></p>
+    <button id="loginButton" type="submit">Log in</button>
   </form>
 </div>
 
+<!-- ADMIN APPLICATION -->
 <div id="app" hidden>
   <header>
-    <strong>Foota Admin</strong>
-    <span><span id="who" class="muted"></span> <button id="logout" class="secondary">Log out</button></span>
+    <strong>Football LiveScoreStream Admin</strong>
+    <span>
+      <span id="who" class="muted"></span>
+      <button id="logout" class="secondary">Log out</button>
+    </span>
   </header>
+
   <main>
-    <p id="error" class="error"></p>
+    <p id="error" class="error" role="alert"></p>
+
     <div class="tabs">
       <button id="tabMatches" class="active">Matches</button>
       <button id="tabLeagues" class="secondary">Leagues</button>
       <button id="tabAds" class="secondary">Ads</button>
     </div>
 
+    <!-- MATCHES -->
     <section id="matchesSection">
       <div class="bar">
         <input id="search" placeholder="Search teams or league">
+
         <select id="filter">
           <option value="all">All</option>
           <option value="nostream">No stream link</option>
           <option value="stream">With stream link</option>
           <option value="manual">Manual only</option>
         </select>
+
         <button id="addMatch">+ Add match</button>
       </div>
+
       <p id="matchCount" class="muted"></p>
       <div id="matchList"></div>
     </section>
 
+    <!-- LEAGUES -->
     <section id="leaguesSection" hidden>
-      <div class="bar"><button id="addLeague">+ Add league</button></div>
+      <div class="bar">
+        <button id="addLeague">+ Add league</button>
+      </div>
+
       <div id="leagueList"></div>
     </section>
 
+    <!-- ADS -->
     <section id="adsSection" hidden>
-      <p class="muted">Changes reach the app within seconds. If these settings can't be read, the app shows banner ads only.</p>
+      <p class="muted">
+        Changes reach the app within seconds. If these settings
+        cannot be read, the app shows banner ads only.
+      </p>
+
       <form id="adsForm">
-        <div class="row"><label class="switch master"><input type="checkbox" id="a_adsEnabled"> All ads (master switch)</label></div>
-        <div class="row"><label class="switch"><input type="checkbox" id="a_bannerEnabled"> Banner ads</label></div>
-        <div class="row"><label class="switch"><input type="checkbox" id="a_nativeEnabled"> Native ads (in lists)</label></div>
-        <div class="row"><label class="switch"><input type="checkbox" id="a_interstitialEnabled"> Interstitial ads</label></div>
-        <div class="row"><label class="switch"><input type="checkbox" id="a_appOpenEnabled"> App open ads</label></div>
+        <div class="row">
+          <label class="switch master">
+            <input type="checkbox" id="a_adsEnabled">
+            All ads (master switch)
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="switch">
+            <input type="checkbox" id="a_bannerEnabled">
+            Banner ads
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="switch">
+            <input type="checkbox" id="a_nativeEnabled">
+            Native ads (in lists)
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="switch">
+            <input type="checkbox" id="a_interstitialEnabled">
+            Interstitial ads
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="switch">
+            <input type="checkbox" id="a_appOpenEnabled">
+            App open ads
+          </label>
+        </div>
 
         <div class="row" style="display:block">
-          <div class="field"><label for="a_interstitialMinSeconds">Interstitial: minimum seconds between ads (0 = no wait)</label>
-            <input id="a_interstitialMinSeconds" type="number" min="0"></div>
-          <div class="field"><label for="a_interstitialEveryNPages">Interstitial: page leaves before one can show (1 = every time)</label>
-            <input id="a_interstitialEveryNPages" type="number" min="1"></div>
-          <div class="field"><label for="a_appOpenMinHours">App open: minimum hours between ads (1 or more)</label>
-            <input id="a_appOpenMinHours" type="number" min="1"></div>
+          <div class="field">
+            <label for="a_interstitialMinSeconds">
+              Interstitial: minimum seconds between ads (0 = no wait)
+            </label>
+            <input id="a_interstitialMinSeconds" type="number" min="0">
+          </div>
+
+          <div class="field">
+            <label for="a_interstitialEveryNPages">
+              Interstitial: page leaves before one can show (1 = every time)
+            </label>
+            <input id="a_interstitialEveryNPages" type="number" min="1">
+          </div>
+
+          <div class="field">
+            <label for="a_appOpenMinHours">
+              App open: minimum hours between ads (1 or more)
+            </label>
+            <input id="a_appOpenMinHours" type="number" min="1">
+          </div>
         </div>
 
         <div class="row" style="display:block">
           <h4>Ad unit IDs from AdMob</h4>
-          <p class="hint">Paste the ID for each format. Leave a box empty to use Google's test ads. An ad unit ID looks like ca-app-pub-1234567890123456/1234567890 (with a slash). Don't paste the App ID here, it has a ~ and goes in the app's AndroidManifest.xml.</p>
-          <div class="field"><label for="a_bannerUnitId">Banner ad unit ID</label>
-            <input id="a_bannerUnitId" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" autocomplete="off" spellcheck="false"></div>
-          <div class="field"><label for="a_interstitialUnitId">Interstitial ad unit ID</label>
-            <input id="a_interstitialUnitId" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" autocomplete="off" spellcheck="false"></div>
-          <div class="field"><label for="a_appOpenUnitId">App open ad unit ID</label>
-            <input id="a_appOpenUnitId" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" autocomplete="off" spellcheck="false"></div>
-          <div class="field"><label for="a_nativeUnitId">Native ad unit ID</label>
-            <input id="a_nativeUnitId" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" autocomplete="off" spellcheck="false"></div>
+
+          <p class="hint">
+            Paste the ID for each format. Leave a box empty to use
+            Google's test ads. An ad unit ID looks like
+            ca-app-pub-1234567890123456/1234567890.
+            Do not paste the App ID here. The App ID has a ~ and
+            belongs in AndroidManifest.xml.
+          </p>
+
+          <div class="field">
+            <label for="a_bannerUnitId">Banner ad unit ID</label>
+            <input id="a_bannerUnitId"
+              placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX"
+              autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="field">
+            <label for="a_interstitialUnitId">Interstitial ad unit ID</label>
+            <input id="a_interstitialUnitId"
+              placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX"
+              autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="field">
+            <label for="a_appOpenUnitId">App open ad unit ID</label>
+            <input id="a_appOpenUnitId"
+              placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX"
+              autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="field">
+            <label for="a_nativeUnitId">Native ad unit ID</label>
+            <input id="a_nativeUnitId"
+              placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX"
+              autocomplete="off" spellcheck="false">
+          </div>
         </div>
 
-        <p id="adsMsg" class="error"></p>
-        <div class="bar"><button type="submit">Save ad settings</button></div>
+        <p id="adsMsg" class="error" role="alert"></p>
+
+        <div class="bar">
+          <button type="submit">Save ad settings</button>
+        </div>
       </form>
     </section>
   </main>
 </div>
 
+<!-- MATCH EDITOR -->
 <dialog id="editor">
   <form id="editorForm">
     <h3 id="editorTitle"></h3>
+
     <div class="manualOnly">
       <div class="two">
-        <div class="field"><label>Home team</label><input id="f_homeTeam"></div>
-        <div class="field"><label>Away team</label><input id="f_awayTeam"></div>
+        <div class="field">
+          <label for="f_homeTeam">Home team</label>
+          <input id="f_homeTeam">
+        </div>
+
+        <div class="field">
+          <label for="f_awayTeam">Away team</label>
+          <input id="f_awayTeam">
+        </div>
       </div>
-      <div class="field"><label>League</label><select id="f_league"></select></div>
-      <div class="field"><label>Kickoff</label><input id="f_kickoff" type="datetime-local"></div>
+
+      <div class="field">
+        <label for="f_league">League</label>
+        <select id="f_league"></select>
+      </div>
+
+      <div class="field">
+        <label for="f_kickoff">Kickoff</label>
+        <input id="f_kickoff" type="datetime-local">
+      </div>
+
       <div class="two">
-        <div class="field"><label>Status</label>
+        <div class="field">
+          <label for="f_status">Status</label>
           <select id="f_status">
-            <option>UPCOMING</option><option>LIVE</option><option>FINISHED</option><option>POSTPONED</option>
+            <option>UPCOMING</option>
+            <option>LIVE</option>
+            <option>FINISHED</option>
+            <option>POSTPONED</option>
           </select>
         </div>
-        <div class="field"><label>Minute (for example 34')</label><input id="f_minute"></div>
+
+        <div class="field">
+          <label for="f_minute">Minute (for example 34')</label>
+          <input id="f_minute">
+        </div>
       </div>
+
       <div class="two">
-        <div class="field"><label>Home score</label><input id="f_homeScore" type="number" min="0"></div>
-        <div class="field"><label>Away score</label><input id="f_awayScore" type="number" min="0"></div>
+        <div class="field">
+          <label for="f_homeScore">Home score</label>
+          <input id="f_homeScore" type="number" min="0">
+        </div>
+
+        <div class="field">
+          <label for="f_awayScore">Away score</label>
+          <input id="f_awayScore" type="number" min="0">
+        </div>
       </div>
-      <div class="field"><label>Home logo link</label><input id="f_homeLogo"></div>
-      <div class="field"><label>Away logo link</label><input id="f_awayLogo"></div>
+
+      <div class="field">
+        <label for="f_homeLogo">Home logo link</label>
+        <input id="f_homeLogo">
+      </div>
+
+      <div class="field">
+        <label for="f_awayLogo">Away logo link</label>
+        <input id="f_awayLogo">
+      </div>
     </div>
-    <div class="field"><label>Stream link (https://...)</label><input id="f_streamUrl"></div>
-    <div class="field"><label>Poster image link</label><input id="f_posterUrl"></div>
-    <p id="editorMsg" class="error"></p>
+
+    <div class="field">
+      <label for="f_streamUrl">Stream link (https://...)</label>
+      <input id="f_streamUrl">
+    </div>
+
+    <div class="field">
+      <label for="f_posterUrl">Poster image link</label>
+      <input id="f_posterUrl">
+    </div>
+
+    <p id="editorMsg" class="error" role="alert"></p>
+
     <div class="bar">
       <button type="submit">Save</button>
       <button type="button" id="cancelEdit" class="secondary">Cancel</button>
@@ -156,14 +454,33 @@
   </form>
 </dialog>
 
+<!-- LEAGUE EDITOR -->
 <dialog id="leagueEditor">
   <form id="leagueForm">
     <h3 id="leagueTitle"></h3>
-    <div class="field"><label>Name (must match the league text on matches)</label><input id="l_name"></div>
-    <div class="field"><label>Country</label><input id="l_country"></div>
-    <div class="field"><label>Sort order (1 shows first)</label><input id="l_sortOrder" type="number"></div>
-    <div class="field"><label>Logo link</label><input id="l_logoUrl"></div>
-    <p id="leagueMsg" class="error"></p>
+
+    <div class="field">
+      <label for="l_name">Name (must match the league text on matches)</label>
+      <input id="l_name">
+    </div>
+
+    <div class="field">
+      <label for="l_country">Country</label>
+      <input id="l_country">
+    </div>
+
+    <div class="field">
+      <label for="l_sortOrder">Sort order (1 shows first)</label>
+      <input id="l_sortOrder" type="number">
+    </div>
+
+    <div class="field">
+      <label for="l_logoUrl">Logo link</label>
+      <input id="l_logoUrl">
+    </div>
+
+    <p id="leagueMsg" class="error" role="alert"></p>
+
     <div class="bar">
       <button type="submit">Save</button>
       <button type="button" id="cancelLeague" class="secondary">Cancel</button>
@@ -174,12 +491,28 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, onSnapshot, doc, addDoc, updateDoc, deleteDoc, setDoc, Timestamp }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// PASTE YOUR FIREBASE WEB SETTINGS HERE
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  onSnapshot,
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  setDoc,
+  Timestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ---------- Firebase configuration ---------- */
+
 const firebaseConfig = {
   apiKey: "AIzaSyAHCOlkc8j_PIyZowp3vppStT4qRq40VmY",
   authDomain: "foota-be99f.firebaseapp.com",
@@ -193,80 +526,173 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+/* ---------- Authorized administrator ---------- */
+
+const ADMIN_EMAIL = "kipkemoicollins2021@gmail.com";
+const ADMIN_UID = "IVV5z0UImvSUTxvPzamncz1x8WJ3";
+
 const $ = (id) => document.getElementById(id);
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c])
+);
 
 let matches = [];
 let leagues = [];
 let listeners = [];
 let editingMatchId = null;
 let editingLeagueId = null;
+let authCheckInProgress = false;
 
 /* ---------- Login ---------- */
+
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+
   $("loginError").textContent = "";
+  $("loginButton").disabled = true;
+
   try {
-    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
   } catch (err) {
-    $("loginError").textContent = "Login failed: " + err.code;
+    $("loginError").textContent = "Login failed: " + (err.code || err.message);
+  } finally {
+    $("loginButton").disabled = false;
   }
 });
-$("logout").addEventListener("click", () => signOut(auth));
 
-onAuthStateChanged(auth, (user) => {
+$("logout").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (err) {
+    $("error").textContent = "Logout failed: " + (err.code || err.message);
+  }
+});
+
+/* ---------- Authentication protection ---------- */
+
+onAuthStateChanged(auth, async (user) => {
   listeners.forEach((stop) => stop());
   listeners = [];
-  if (user) {
-    $("login").hidden = true;
-    $("app").hidden = false;
-    $("who").textContent = user.email;
-    startListening();
-  } else {
-    $("login").hidden = false;
-    $("app").hidden = true;
+
+  $("app").hidden = true;
+  $("login").hidden = false;
+  $("who").textContent = "";
+  $("error").textContent = "";
+
+  if (!user) {
+    authCheckInProgress = false;
+    return;
   }
+
+  const emailMatches =
+    (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+  const uidMatches = user.uid === ADMIN_UID;
+
+  if (!emailMatches || !uidMatches) {
+    authCheckInProgress = true;
+    $("loginError").textContent =
+      "Access denied. This account is not authorized.";
+
+    try {
+      await signOut(auth);
+    } catch (err) {
+      $("loginError").textContent =
+        "Access denied. Please close this page and try again.";
+    } finally {
+      authCheckInProgress = false;
+    }
+
+    return;
+  }
+
+  authCheckInProgress = false;
+  $("loginError").textContent = "";
+  $("login").hidden = true;
+  $("app").hidden = false;
+  $("who").textContent = user.email;
+
+  startListening();
 });
 
+/* ---------- Error handling ---------- */
+
 function showError(err) {
-  $("error").textContent = "Error: " + err.code + " " + err.message;
+  $("error").textContent =
+    "Error: " + (err.code || "") + " " + (err.message || "");
 }
 
+/* ---------- Firestore listeners ---------- */
+
 function startListening() {
-  listeners.push(onSnapshot(collection(db, "matches"), (snap) => {
-    matches = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    renderMatches();
-  }, showError));
+  listeners.push(
+    onSnapshot(collection(db, "matches"), (snap) => {
+      matches = snap.docs.map((d) => ({
+        id: d.id,
+        ...d.data()
+      }));
 
-  listeners.push(onSnapshot(collection(db, "leagues"), (snap) => {
-    leagues = snap.docs
-      .map((d) => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-    renderLeagues();
-    fillLeagueSelect();
-  }, showError));
+      renderMatches();
+    }, showError)
+  );
 
-  listeners.push(onSnapshot(doc(db, "config", "ads"), (snap) => {
-    fillAdsForm(snap.exists() ? snap.data() : {});
-  }, showError));
+  listeners.push(
+    onSnapshot(collection(db, "leagues"), (snap) => {
+      leagues = snap.docs
+        .map((d) => ({
+          id: d.id,
+          ...d.data()
+        }))
+        .sort((a, b) =>
+          (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+        );
+
+      renderLeagues();
+      fillLeagueSelect();
+    }, showError)
+  );
+
+  listeners.push(
+    onSnapshot(doc(db, "config", "ads"), (snap) => {
+      fillAdsForm(snap.exists() ? snap.data() : {});
+    }, showError)
+  );
 }
 
 /* ---------- Tabs ---------- */
+
 function showTab(name) {
   $("matchesSection").hidden = name !== "matches";
   $("leaguesSection").hidden = name !== "leagues";
   $("adsSection").hidden = name !== "ads";
-  $("tabMatches").className = name === "matches" ? "active" : "secondary";
-  $("tabLeagues").className = name === "leagues" ? "active" : "secondary";
-  $("tabAds").className = name === "ads" ? "active" : "secondary";
+
+  $("tabMatches").className =
+    name === "matches" ? "active" : "secondary";
+
+  $("tabLeagues").className =
+    name === "leagues" ? "active" : "secondary";
+
+  $("tabAds").className =
+    name === "ads" ? "active" : "secondary";
 }
+
 $("tabMatches").addEventListener("click", () => showTab("matches"));
 $("tabLeagues").addEventListener("click", () => showTab("leagues"));
 $("tabAds").addEventListener("click", () => showTab("ads"));
 
 /* ---------- Ads ---------- */
-// Same cautious defaults as the app: banner only, test ads
+
 const AD_DEFAULTS = {
   adsEnabled: true,
   bannerEnabled: true,
@@ -288,45 +714,60 @@ const UNIT_FIELDS = [
   ["appOpenUnitId", "App open"],
   ["nativeUnitId", "Native"]
 ];
+
 const AD_UNIT_FORMAT = /^ca-app-pub-\d{16}\/\d{10}$/;
 
 function fillAdsForm(d) {
   const v = { ...AD_DEFAULTS, ...d };
+
   $("a_adsEnabled").checked = !!v.adsEnabled;
   $("a_bannerEnabled").checked = !!v.bannerEnabled;
   $("a_nativeEnabled").checked = !!v.nativeEnabled;
   $("a_interstitialEnabled").checked = !!v.interstitialEnabled;
   $("a_appOpenEnabled").checked = !!v.appOpenEnabled;
+
   $("a_interstitialMinSeconds").value = v.interstitialMinSeconds;
   $("a_interstitialEveryNPages").value = v.interstitialEveryNPages;
   $("a_appOpenMinHours").value = v.appOpenMinHours;
-  UNIT_FIELDS.forEach(([key]) => { $("a_" + key).value = v[key] ?? ""; });
+
+  UNIT_FIELDS.forEach(([key]) => {
+    $("a_" + key).value = v[key] ?? "";
+  });
 }
 
 $("adsForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+
   const msg = $("adsMsg");
   msg.className = "error";
   msg.textContent = "";
 
-  // Check the pasted ad unit IDs before saving
   const ids = {};
+
   for (const [key, label] of UNIT_FIELDS) {
     const value = $("a_" + key).value.trim();
+
     if (value && value.includes("~")) {
-      msg.textContent = label + ": that looks like the App ID (it has a ~). Paste the ad unit ID instead, the one with a /.";
+      msg.textContent =
+        label + ": this looks like an App ID. Paste an ad unit ID containing a slash instead.";
       return;
     }
+
     if (value && !AD_UNIT_FORMAT.test(value)) {
-      msg.textContent = label + ": that is not a valid ad unit ID. It should look like ca-app-pub-1234567890123456/1234567890.";
+      msg.textContent =
+        label + ": invalid ad unit ID. Expected format: ca-app-pub-1234567890123456/1234567890.";
       return;
     }
+
     ids[key] = value;
   }
 
   const num = (id, min, fallback) => {
     const n = Math.floor(Number($(id).value));
-    return Number.isFinite(n) ? Math.max(min, n) : fallback;
+
+    return Number.isFinite(n)
+      ? Math.max(min, n)
+      : fallback;
   };
 
   const data = {
@@ -335,43 +776,76 @@ $("adsForm").addEventListener("submit", async (e) => {
     nativeEnabled: $("a_nativeEnabled").checked,
     interstitialEnabled: $("a_interstitialEnabled").checked,
     appOpenEnabled: $("a_appOpenEnabled").checked,
-    interstitialMinSeconds: num("a_interstitialMinSeconds", 0, 180),
-    interstitialEveryNPages: num("a_interstitialEveryNPages", 1, 3),
-    appOpenMinHours: num("a_appOpenMinHours", 1, 4),
+
+    interstitialMinSeconds:
+      num("a_interstitialMinSeconds", 0, 180),
+
+    interstitialEveryNPages:
+      num("a_interstitialEveryNPages", 1, 3),
+
+    appOpenMinHours:
+      num("a_appOpenMinHours", 1, 4),
+
     ...ids
   };
 
   try {
     await setDoc(doc(db, "config", "ads"), data, { merge: true });
+
     msg.className = "ok";
-    const empty = UNIT_FIELDS.filter(([key]) => !ids[key]).map(([, label]) => label);
-    msg.textContent = "Saved. The app will pick this up within seconds." +
-      (empty.length ? " Still using Google test ads for: " + empty.join(", ") + "." : " All four formats use your ad unit IDs.");
+
+    const empty = UNIT_FIELDS
+      .filter(([key]) => !ids[key])
+      .map(([, label]) => label);
+
+    msg.textContent =
+      "Saved. The app can receive these settings within seconds." +
+      (empty.length
+        ? " Google test ads remain configured for: " + empty.join(", ") + "."
+        : " All four formats have ad unit IDs.");
+
   } catch (err) {
-    msg.textContent = "Save failed: " + err.code;
+    msg.textContent = "Save failed: " + (err.code || err.message);
   }
 });
 
 /* ---------- Matches ---------- */
+
 function toLocalInput(d) {
   const p = (n) => String(n).padStart(2, "0");
+
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 function kickoffText(m) {
   if (!m.kickoff || !m.kickoff.toDate) return "no time";
+
   return m.kickoff.toDate().toLocaleString([], {
-    weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
   });
 }
 
 function rowHtml(m) {
   const synced = m.id.startsWith("fd_");
+
   return `<div class="row">
     <div class="grow">
       <strong>${esc(m.homeTeam)} vs ${esc(m.awayTeam)}</strong>
-      <div class="muted">${esc(m.league)} &bull; ${esc(kickoffText(m))} &bull; ${esc(m.status)} &bull; ${m.views ?? 0} views</div>
-      <div class="muted">${m.streamUrl ? "stream set" : "no stream"}${m.posterUrl ? " &bull; poster set" : ""} &bull; ${synced ? "synced" : "manual"}</div>
+      <div class="muted">
+        ${esc(m.league)} &bull;
+        ${esc(kickoffText(m))} &bull;
+        ${esc(m.status)} &bull;
+        ${Number(m.views) || 0} views
+      </div>
+      <div class="muted">
+        ${m.streamUrl ? "stream set" : "no stream"}
+        ${m.posterUrl ? " &bull; poster set" : ""}
+        &bull; ${synced ? "synced" : "manual"}
+      </div>
     </div>
     <button data-edit="${esc(m.id)}">Edit</button>
   </div>`;
@@ -380,48 +854,79 @@ function rowHtml(m) {
 function renderMatches() {
   const q = $("search").value.trim().toLowerCase();
   const filter = $("filter").value;
+
   const list = matches
-    .filter((m) => !q || `${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase().includes(q))
+    .filter((m) =>
+      !q ||
+      `${m.homeTeam} ${m.awayTeam} ${m.league}`
+        .toLowerCase()
+        .includes(q)
+    )
     .filter((m) =>
       filter === "all" ||
       (filter === "stream" && m.streamUrl) ||
       (filter === "nostream" && !m.streamUrl) ||
-      (filter === "manual" && !m.id.startsWith("fd_")))
-    .sort((a, b) => (a.kickoff?.seconds ?? 0) - (b.kickoff?.seconds ?? 0));
+      (filter === "manual" && !m.id.startsWith("fd_"))
+    )
+    .sort((a, b) =>
+      (a.kickoff?.seconds ?? 0) - (b.kickoff?.seconds ?? 0)
+    );
 
   $("matchCount").textContent = list.length + " matches";
-  $("matchList").innerHTML = list.map(rowHtml).join("") || "<p class='muted'>No matches.</p>";
+
+  $("matchList").innerHTML =
+    list.map(rowHtml).join("") ||
+    "<p class='muted'>No matches.</p>";
 }
 
 $("search").addEventListener("input", renderMatches);
 $("filter").addEventListener("change", renderMatches);
+
 $("matchList").addEventListener("click", (e) => {
-  const id = e.target.dataset.edit;
-  if (id) openEditor(id);
+  const button = e.target.closest("button[data-edit]");
+  if (button) openEditor(button.dataset.edit);
 });
+
 $("addMatch").addEventListener("click", () => openEditor(null));
 
 function fillLeagueSelect() {
   const current = $("f_league").value;
+
   $("f_league").innerHTML = leagues
-    .map((l) => `<option value="${esc(l.name)}">${esc(l.name)}</option>`).join("");
+    .map((l) =>
+      `<option value="${esc(l.name)}">${esc(l.name)}</option>`
+    )
+    .join("");
+
   if (current) $("f_league").value = current;
 }
 
 function openEditor(id) {
   editingMatchId = id;
-  const m = id ? (matches.find((x) => x.id === id) || {}) : {};
+
+  const m = id
+    ? (matches.find((x) => x.id === id) || {})
+    : {};
+
   const synced = !!id && id.startsWith("fd_");
 
   $("editorTitle").textContent = id
     ? (synced ? "Edit synced match (links only)" : "Edit manual match")
     : "Add manual match";
-  document.querySelectorAll(".manualOnly").forEach((el) => (el.hidden = synced));
+
+  document.querySelectorAll(".manualOnly").forEach((el) => {
+    el.hidden = synced;
+  });
 
   $("f_homeTeam").value = m.homeTeam ?? "";
   $("f_awayTeam").value = m.awayTeam ?? "";
   $("f_league").value = m.league ?? "";
-  $("f_kickoff").value = m.kickoff && m.kickoff.toDate ? toLocalInput(m.kickoff.toDate()) : "";
+
+  $("f_kickoff").value =
+    m.kickoff && m.kickoff.toDate
+      ? toLocalInput(m.kickoff.toDate())
+      : "";
+
   $("f_status").value = m.status ?? "UPCOMING";
   $("f_minute").value = m.minute ?? "";
   $("f_homeScore").value = m.homeScore ?? 0;
@@ -433,14 +938,20 @@ function openEditor(id) {
 
   $("deleteBtn").hidden = !id || synced;
   $("editorMsg").textContent = "";
+
   $("editor").showModal();
 }
 
-$("cancelEdit").addEventListener("click", () => $("editor").close());
+$("cancelEdit").addEventListener("click", () => {
+  $("editor").close();
+});
 
 $("editorForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const synced = !!editingMatchId && editingMatchId.startsWith("fd_");
+
+  const synced =
+    !!editingMatchId && editingMatchId.startsWith("fd_");
+
   const links = {
     streamUrl: $("f_streamUrl").value.trim(),
     posterUrl: $("f_posterUrl").value.trim()
@@ -448,118 +959,187 @@ $("editorForm").addEventListener("submit", async (e) => {
 
   try {
     if (synced) {
-      await updateDoc(doc(db, "matches", editingMatchId), links);
+      await updateDoc(
+        doc(db, "matches", editingMatchId),
+        links
+      );
     } else {
       const homeTeam = $("f_homeTeam").value.trim();
       const awayTeam = $("f_awayTeam").value.trim();
       const league = $("f_league").value;
       const kickoffValue = $("f_kickoff").value;
+
       if (!homeTeam || !awayTeam || !league || !kickoffValue) {
-        $("editorMsg").textContent = "Teams, league and kickoff are required.";
+        $("editorMsg").textContent =
+          "Teams, league and kickoff are required.";
         return;
       }
+
+      const kickoffDate = new Date(kickoffValue);
+
+      if (Number.isNaN(kickoffDate.getTime())) {
+        $("editorMsg").textContent = "Please enter a valid kickoff time.";
+        return;
+      }
+
       const data = {
-        homeTeam, awayTeam, league,
-        kickoff: Timestamp.fromDate(new Date(kickoffValue)),
+        homeTeam,
+        awayTeam,
+        league,
+        kickoff: Timestamp.fromDate(kickoffDate),
         status: $("f_status").value,
         minute: $("f_minute").value.trim(),
-        homeScore: Number($("f_homeScore").value) || 0,
-        awayScore: Number($("f_awayScore").value) || 0,
+        homeScore: Math.max(0, Number($("f_homeScore").value) || 0),
+        awayScore: Math.max(0, Number($("f_awayScore").value) || 0),
         homeLogo: $("f_homeLogo").value.trim(),
         awayLogo: $("f_awayLogo").value.trim(),
         ...links
       };
+
       if (editingMatchId) {
-        await updateDoc(doc(db, "matches", editingMatchId), data);
+        await updateDoc(
+          doc(db, "matches", editingMatchId),
+          data
+        );
       } else {
-        await addDoc(collection(db, "matches"), { ...data, views: 0 });
+        await addDoc(collection(db, "matches"), {
+          ...data,
+          views: 0
+        });
       }
     }
+
     $("editor").close();
+
   } catch (err) {
-    $("editorMsg").textContent = "Save failed: " + err.code;
+    $("editorMsg").textContent =
+      "Save failed: " + (err.code || err.message);
   }
 });
 
 $("deleteBtn").addEventListener("click", async () => {
   if (!editingMatchId || editingMatchId.startsWith("fd_")) return;
+
   if (!confirm("Delete this match?")) return;
+
   try {
     await deleteDoc(doc(db, "matches", editingMatchId));
     $("editor").close();
   } catch (err) {
-    $("editorMsg").textContent = "Delete failed: " + err.code;
+    $("editorMsg").textContent =
+      "Delete failed: " + (err.code || err.message);
   }
 });
 
 /* ---------- Leagues ---------- */
+
 function renderLeagues() {
-  $("leagueList").innerHTML = leagues.map((l) => `<div class="row">
-    <div class="grow">
-      <strong>${esc(l.name)}</strong>
-      <div class="muted">${esc(l.country)} &bull; order ${l.sortOrder ?? 0} &bull; ${l.logoUrl ? "logo set" : "no logo"}</div>
-    </div>
-    <button data-league="${esc(l.id)}">Edit</button>
-  </div>`).join("") || "<p class='muted'>No leagues.</p>";
+  $("leagueList").innerHTML = leagues
+    .map((l) => `<div class="row">
+      <div class="grow">
+        <strong>${esc(l.name)}</strong>
+        <div class="muted">
+          ${esc(l.country)} &bull;
+          order ${Number(l.sortOrder) || 0} &bull;
+          ${l.logoUrl ? "logo set" : "no logo"}
+        </div>
+      </div>
+      <button data-league="${esc(l.id)}">Edit</button>
+    </div>`)
+    .join("") || "<p class='muted'>No leagues.</p>";
 }
 
 $("leagueList").addEventListener("click", (e) => {
-  const id = e.target.dataset.league;
-  if (id) openLeagueEditor(id);
+  const button = e.target.closest("button[data-league]");
+  if (button) openLeagueEditor(button.dataset.league);
 });
-$("addLeague").addEventListener("click", () => openLeagueEditor(null));
+
+$("addLeague").addEventListener("click", () => {
+  openLeagueEditor(null);
+});
 
 function openLeagueEditor(id) {
   editingLeagueId = id;
-  const l = id ? (leagues.find((x) => x.id === id) || {}) : {};
-  $("leagueTitle").textContent = id ? "Edit league" : "Add league";
+
+  const l = id
+    ? (leagues.find((x) => x.id === id) || {})
+    : {};
+
+  $("leagueTitle").textContent = id
+    ? "Edit league"
+    : "Add league";
+
   $("l_name").value = l.name ?? "";
   $("l_name").readOnly = !!id;
   $("l_country").value = l.country ?? "";
   $("l_sortOrder").value = l.sortOrder ?? (leagues.length + 1);
   $("l_logoUrl").value = l.logoUrl ?? "";
+
   $("deleteLeague").hidden = !id;
   $("leagueMsg").textContent = "";
+
   $("leagueEditor").showModal();
 }
 
-$("cancelLeague").addEventListener("click", () => $("leagueEditor").close());
+$("cancelLeague").addEventListener("click", () => {
+  $("leagueEditor").close();
+});
 
 $("leagueForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+
   const name = $("l_name").value.trim();
+
   if (!name) {
     $("leagueMsg").textContent = "Name is required.";
     return;
   }
+
   const data = {
     name,
     country: $("l_country").value.trim(),
     sortOrder: Number($("l_sortOrder").value) || 0,
     logoUrl: $("l_logoUrl").value.trim()
   };
+
   try {
     if (editingLeagueId) {
-      await updateDoc(doc(db, "leagues", editingLeagueId), data);
+      await updateDoc(
+        doc(db, "leagues", editingLeagueId),
+        data
+      );
     } else {
       await addDoc(collection(db, "leagues"), data);
     }
+
     $("leagueEditor").close();
+
   } catch (err) {
-    $("leagueMsg").textContent = "Save failed: " + err.code;
+    $("leagueMsg").textContent =
+      "Save failed: " + (err.code || err.message);
   }
 });
 
 $("deleteLeague").addEventListener("click", async () => {
   if (!editingLeagueId) return;
-  if (!confirm("Delete this league? Its matches will no longer be listed under it.")) return;
+
+  if (!confirm(
+    "Delete this league? Its matches will no longer be listed under it."
+  )) return;
+
   try {
-    await deleteDoc(doc(db, "leagues", editingLeagueId));
+    await deleteDoc(
+      doc(db, "leagues", editingLeagueId)
+    );
+
     $("leagueEditor").close();
+
   } catch (err) {
-    $("leagueMsg").textContent = "Delete failed: " + err.code;
+    $("leagueMsg").textContent =
+      "Delete failed: " + (err.code || err.message);
   }
 });
 </script>
+
 </body>
 </html>
