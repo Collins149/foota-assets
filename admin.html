@@ -358,7 +358,7 @@
         <p id="adsMsg" class="error" role="alert"></p>
 
         <div class="bar">
-          <button type="submit">Save ad settings</button>
+          <button id="adsSaveBtn" type="submit">Save ad settings</button>
         </div>
       </form>
     </section>
@@ -738,6 +738,8 @@ $("adsForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const msg = $("adsMsg");
+  const saveBtn = $("adsSaveBtn");
+
   msg.className = "error";
   msg.textContent = "";
 
@@ -788,8 +790,22 @@ $("adsForm").addEventListener("submit", async (e) => {
     ...ids
   };
 
+  // Show progress straight away, and never wait silently
+  msg.className = "muted";
+  msg.textContent = "Saving...";
+  saveBtn.disabled = true;
+
   try {
-    await setDoc(doc(db, "config", "ads"), data, { merge: true });
+    await Promise.race([
+      setDoc(doc(db, "config", "ads"), data, { merge: true }),
+      new Promise((_, reject) => setTimeout(
+        () => reject(new Error(
+          "No reply from Firebase after 10 seconds. Check your internet, " +
+          "or turn off the browser's ad blocker or Shields for this page."
+        )),
+        10000
+      ))
+    ]);
 
     msg.className = "ok";
 
@@ -804,7 +820,10 @@ $("adsForm").addEventListener("submit", async (e) => {
         : " All four formats have ad unit IDs.");
 
   } catch (err) {
+    msg.className = "error";
     msg.textContent = "Save failed: " + (err.code || err.message);
+  } finally {
+    saveBtn.disabled = false;
   }
 });
 
