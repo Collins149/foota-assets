@@ -499,7 +499,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-  getFirestore,
+  initializeFirestore,
   collection,
   onSnapshot,
   doc,
@@ -523,7 +523,11 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+
+// Switches to a more compatible connection if the normal one is blocked
+const db = initializeFirestore(app, {
+  experimentalAutoDetectLongPolling: true
+});
 
 /* ---------- Authorized administrator ---------- */
 
@@ -800,8 +804,8 @@ $("adsForm").addEventListener("submit", async (e) => {
       setDoc(doc(db, "config", "ads"), data, { merge: true }),
       new Promise((_, reject) => setTimeout(
         () => reject(new Error(
-          "No reply from Firebase after 10 seconds. Check your internet, " +
-          "or turn off the browser's ad blocker or Shields for this page."
+          "No reply from Firebase after 10 seconds. Check your internet " +
+          "connection, or the Firebase usage limit for today."
         )),
         10000
       ))
